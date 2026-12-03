@@ -1,10 +1,18 @@
 {{/*
   thoughts.html: GET /thoughts
-  Data: ThoughtsPage { Page; Posts []store.Post }  (newest first; nil or empty is fine)
+  Data: ThoughtsPage { Page; Posts []store.Post; CanWrite bool }
+        (newest first; nil or empty is fine; CanWrite is true on the admin server only)
 */}}
 {{define "content"}}
-      <h1>Thoughts</h1>
-      <p class="caption">{{len .Posts}} {{if eq (len .Posts) 1}}entry{{else}}entries{{end}}{{if .Posts}}, newest first{{end}}.</p>
+      <div class="page-head">
+        <div>
+          <h1>Thoughts</h1>
+          <p class="caption">{{len .Posts}} {{if eq (len .Posts) 1}}entry{{else}}entries{{end}}{{if .Posts}}, newest first{{end}}.</p>
+        </div>
+{{if .CanWrite}}
+        <a class="btn" href="/thoughts/new"><span aria-hidden="true">+</span> New thought</a>
+{{end}}
+      </div>
 {{if .Posts}}
       <ul class="entries entries-rows">
 {{range .Posts}}

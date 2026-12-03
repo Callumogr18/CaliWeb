@@ -24,7 +24,7 @@ var styleCSS []byte
 // pages holds one template set per page (layout + that page), parsed once at
 // startup. A template error panics here, so the server fails at boot and never
 // at request time.
-var pages = mustParsePages("home", "thoughts", "post", "projects", "notfound", "error")
+var pages = mustParsePages("home", "thoughts", "post", "new", "login", "projects", "notfound", "error")
 
 func mustParsePages(names ...string) map[string]*template.Template {
 	m := make(map[string]*template.Template, len(names))
@@ -37,9 +37,10 @@ func mustParsePages(names ...string) map[string]*template.Template {
 // Template data. Every page embeds Page, which layout.html reads.
 // See docs/ui-spec.md, "Template data contracts".
 type Page struct {
-	Title  string
-	Active string // "home" | "thoughts" | "projects" | "" (nav highlight)
-	Year   int
+	Title    string
+	Active   string // "home" | "thoughts" | "projects" | "" (nav highlight)
+	Year     int
+	LoggedIn bool // true with a valid session: shows the owner-only controls
 }
 
 type HomePage struct {
@@ -49,13 +50,34 @@ type HomePage struct {
 
 type ThoughtsPage struct {
 	Page
-	Posts []store.Post // nil or empty is fine
+	Posts    []store.Post // nil or empty is fine
+	CanWrite bool         // Show the create thought button
 }
 
 type PostPage struct {
 	Page
 	Post       store.Post
 	Paragraphs []string
+}
+
+// NewThoughtPage is the "write a post" form. Form holds what was typed and any
+// validation messages.
+type NewThoughtPage struct {
+	Page
+	Form ThoughtForm
+}
+
+// LoginPage is the password form; Err is the message shown above it, if any.
+type LoginPage struct {
+	Page
+	Err string
+}
+
+type ThoughtForm struct {
+	Title, Body string
+	TitleErr    string
+	BodyErr     string
+	FormErr     string // problems that belong to no single field
 }
 
 func newPage(title, active string) Page {
@@ -82,7 +104,8 @@ func render(w http.ResponseWriter, status int, name string, data any) {
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	h.Set("X-Content-Type-Options", "nosniff")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'")
+	// Pages load only the stylesheet. Forms (login, new thought, the logout button) post to this site only.
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'self'")
 	w.WriteHeader(status)
 	if _, err := w.Write(buf.Bytes()); err != nil {
 		log.Printf("write %s: %v", name, err)

@@ -7,6 +7,7 @@
     .Title   string  page title; empty means just "Cali Land"
     .Active  string  "home" | "thoughts" | "projects" | "" (marks the nav item)
     .Year    int     footer year
+    .LoggedIn bool   true with a valid session (shows the admin chip and the log out button)
 */}}
 {{define "layout"}}<!doctype html>
 <html lang="en">
@@ -23,6 +24,9 @@
 <div class="site">
   <nav class="rail" aria-label="Main">
     <a class="brand" href="/"><span class="wordmark">Callum O'Gorman</span><span class="role">Software engineer, Limerick</span></a>
+{{if .LoggedIn}}
+    <span class="chip">Admin view</span>
+{{end}}
     <p class="group">Pages</p>
     <a class="item" href="/"{{if eq .Active "home"}} aria-current="page"{{end}}>Home</a>
     <a class="item" href="/thoughts"{{if eq .Active "thoughts"}} aria-current="page"{{end}}>Thoughts</a>
@@ -30,6 +34,9 @@
     <p class="group">Elsewhere</p>
     <a class="item ext" href="https://github.com/Callumogr18" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>
     <a class="item ext" href="https://www.linkedin.com/in/callumogorman/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>
+{{if .LoggedIn}}
+    <form class="logout" method="post" action="/logout"><button class="item" type="submit">Log out</button></form>
+{{end}}
   </nav>
   <main id="content">
     <div class="content">

@@ -5,9 +5,16 @@ services:
       dockerfile: src/Dockerfile
     container_name: go-web-server
     ports:
+      # Cloudflare tunnel points here
       - "127.0.0.1:9432:3000"
+
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       - PORT=3000
+      - DB_PATH=/app/data/sqlite.db
     volumes:
-      - ../data:/app/data
+      # src/store/data on the host (this file lives in src/), so the container and
+      # a local `go run` from the repo root use the same database
+      - ./store/data:/app/data

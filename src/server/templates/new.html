@@ -1,0 +1,28 @@
+{{/*
+  new.html: GET/POST /thoughts/new (logged in only)
+  Data: NewThoughtPage { Page; Form ThoughtForm }
+*/}}
+{{define "content"}}
+      <div class="crumb"><a href="/thoughts">&larr; Thoughts</a></div>
+      <h1>New thought</h1>
+{{if .Form.FormErr}}
+      <p class="error" role="alert">{{.Form.FormErr}}</p>
+{{end}}
+      <form class="form" method="post" action="/thoughts/new">
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" maxlength="200" required value="{{.Form.Title}}"{{if .Form.TitleErr}} aria-invalid="true"{{end}}>
+{{if .Form.TitleErr}}
+          <p class="error">{{.Form.TitleErr}}</p>
+{{end}}
+        </div>
+        <div class="field">
+          <label for="body">Text</label>
+          <textarea id="body" name="body" maxlength="20000" required{{if .Form.BodyErr}} aria-invalid="true"{{end}}>{{.Form.Body}}</textarea>
+{{if .Form.BodyErr}}
+          <p class="error">{{.Form.BodyErr}}</p>
+{{end}}
+        </div>
+        <button class="btn btn-primary" type="submit">Post</button>
+      </form>
+{{end}}

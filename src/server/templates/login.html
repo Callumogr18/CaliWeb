@@ -1,0 +1,17 @@
+{{/*
+  login.html: GET/POST /login
+  Data: LoginPage { Page; Err string }  (Err is always the same generic text)
+*/}}
+{{define "content"}}
+      <h1>Log in</h1>
+{{if .Err}}
+      <p class="error" role="alert">{{.Err}}</p>
+{{end}}
+      <form class="form" method="post" action="/login">
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required autofocus>
+        </div>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+{{end}}
